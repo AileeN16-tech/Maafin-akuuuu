@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Beneran Maafin Aku! 🥺</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            font-family: 'Nunito', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            cursor: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><text y="20" font-size="20">👆</text></svg>'), auto;
+        }
+
+        .game-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 600px;
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            color: white;
+            z-index: 10;
+            position: relative;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .hearts-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .floating-heart {
+            position: absolute;
+            font-size: 24px;
+            animation: floatUp 3s ease-out forwards;
+            opacity: 0;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0) scale(0.5);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-400px) scale(1.5);
+            }
+        }
+
+        .game-area {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .character {
+            font-size: 120px;
+            cursor: pointer;
+            user-select: none;
+            transition: transform 0.1s;
+            position: relative;
+            z-index: 5;
+        }
+
+        .character:active {
+            transform: scale(0.9);
+        }
+
+        .character.bounce {
+            animation: bounce 0.5s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .speech-bubble {
+            position: absolute;
+            top: -20px;
+            right: -80px;
+            background: white;
+            padding: 10px 15px;
+            border-radius: 15px;
+            font-size: 14px;
+            color: #333;
+            max-width: 120px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            z-index: 10;
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            border: 10px solid transparent;
+            border-right-color: white;
+        }
+
+        .options {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .btn-yes {
+            background: linear-gradient(135deg, #00d2ff, #3a7bd5);
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 210, 255, 0.4);
+        }
+
+        .btn-yes:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(0, 210, 255, 0.6);
+        }
+
+        .btn-no {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .btn-no:hover {
+            transform: scale(1.05);
+        }
+
+        .btn-ticket {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            box-shadow: 0 5px 20px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-ticket:hover {
+            transform: scale(1.05) rotate(-3deg);
+        }
+
+        .menu {
+            position: absolute;
+            bottom: 20px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+        }
+
+        .menu-item {
+            color: white;
+            font-size: 12px;
+            text-align: center;
+            opacity: 0.7;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .menu-item:hover {
+            opacity: 1;
+        }
+
+        .menu-item span {
+            font-size: 24px;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .score {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .modal.show {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+            padding: 40px;
+            border-radius: 30px;
+            text-align: center;
+            color: white;
+            max-width: 350px;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.5); }
+            to { transform: scale(1); }
+        }
+
+        .modal-content h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        .modal-content .emoji {
+            font-size: 60px;
+            margin-bottom: 20px;
+        }
+
+        .modal-content p {
+            margin-bottom: 25px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            width: 3px;
+            height: 3px;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 1; }
+        }
+
+        /* Touch ripple effect */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(0);
+            animation: ripple 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        @keyframes ripple {
+            to {
+                transform: scale(2);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <!-- Stars background -->
+        <div class="stars" id="stars"></div>
+
+        <!-- Score -->
+        <div class="score">❤️ <span id="love-count">0</span></div>
+
+        <!-- Header -->
+        <div class="header">
+            <h1>Beneran Maafin Aku!</h1>
+            <p>Klik hati-nya dulu dong! 🥺</p>
+        </div>
+
+        <!-- Hearts container -->
+        <div class="hearts-container" id="hearts-container"></div>
+
+        <!-- Game area with character -->
+        <div class="game-area">
+            <div class="character" id="character">
+                😢
+                <div class="speech-bubble" id="speech">Klik aku!</div>
+            </div>
+        </div>
+
+        <!-- Options -->
+        <div class="options">
+            <button class="btn btn-yes" onclick="forgive()">✅ Maafin</button>
+            <button class="btn btn-no" onclick="hitCharacter()">❌ Gak</button>
+            <button class="btn btn-ticket" onclick="showTicket()">🎫 Tiket</button>
+        </div>
+
+        <!-- Menu -->
+        <div class="menu">
+            <div class="menu-item" onclick="resetGame()">
+                <span>🔄</span>
+                Reset
+            </div>
+            <div class="menu-item" onclick="shareGame()">
+                <span>📤</span>
+                Share
+            </div>
+            <div class="menu-item" onclick="showHelp()">
+                <span>❓</span>
+                Help
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Modal -->
+    <div class="modal" id="success-modal">
+        <div class="modal-content">
+            <div class="emoji">💕</div>
+            <h2>YEY!</h2>
+            <p>Terima kasih sudah maafin aku! 🥰<br>Kamu yang terbaik! ❤️</p>
+            <button class="btn btn-yes" onclick="closeModal()">Sayang Kamu! 💖</button>
+        </div>
+    </div>
+
+    <!-- Ticket Modal -->
+    <div class="modal" id="ticket-modal">
+        <div class="modal-content">
+            <div class="emoji">🎫</div>
+            <h2>Tiket Maaf</h2>
+            <p>Ini adalah Tiket Maaf Gratis!<br>Bisa ditukarkan kapan saja! 🎉</p>
+            <button class="btn btn-ticket" onclick="closeModal()">Ok! 🙏</button>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal" id="help-modal">
+        <div class="modal-content">
+            <div class="emoji">❓</div>
+            <h2>Bantuan</h2>
+            <p>Klik hati/emoji sampai 10x<br>untuk membuka fitur khusus!</p>
+            <button class="btn btn-yes" onclick="closeModal()">Oke!</button>
+        </div>
+    </div>
+
+    <script>
+        let loveCount = 0;
+        let clickSpeed = 0;
+        let lastClickTime = 0;
+        let messages = [
+            "Auwu 😢",
+            "Sad boy 😿",
+            "Pliss maafin 🥺",
+            "Kesalahanku 😔",
+            " Jangan marah 😢",
+            "Tuan Putriku 💕",
+            "Promise 🔒",
+            "Sayang kamu 🥰",
+            "My Princess💕",
+            "Maafin ya 😇"
+        ];
+        let currentMessage = 0;
+
+        // Create stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            for (let i = 0; i < 30; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.animationDelay = Math.random() * 2 + 's';
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Handle character click (hit)
+        function hitCharacter() {
+            const char = document.getElementById('character');
+            const speech = document.getElementById('speech');
+            
+            // Create ripple effect
+            createRipple(event);
+            
+            // Change message
+            currentMessage = (currentMessage + 1) % messages.length;
+            speech.textContent = messages[currentMessage];
+            
+            // Add bounce animation
+            char.classList.add('bounce');
+            setTimeout(() => char.classList.remove('bounce'), 500);
+            
+            // Create hearts
+            createHeart();
+        }
+
+        // Handle forgive
+        function forgive() {
+            if (loveCount < 3) {
+                alert('Klik hati-nya dulu dong! ❤️(minimal 3x)');
+                return;
+            }
+            showModal('success-modal');
+        }
+
+        // Create heart
+        function createHeart() {
+            const container = document.getElementById('hearts-container');
+            const heart = document.createElement('div');
+            heart.className = 'floating-heart';
+            heart.innerHTML = ['💕', '💖', '❤️', '💗', '💘'][Math.floor(Math.random() * 5)];
+            heart.style.left = (30 + Math.random() * 40) + '%';
+            heart.style.top = '60%';
+            heart.style.animationDuration = (2 + Math.random()) + 's';
+            container.appendChild(heart);
+            
+            setTimeout(() => heart.remove(), 3000);
+            
+            // Increment love count
+            loveCount++;
+            document.getElementById('love-count').textContent = loveCount;
+        }
+
+        // Create ripple effect
+        function createRipple(e) {
+            const char = document.getElementById('character');
+            const ripple = document.createElement('div');
+            ripple.className = 'ripple';
+            ripple.style.left = e.clientX - char.getBoundingClientRect().left + 'px';
+            ripple.style.top = e.clientY - char.getBoundingClientRect().top + 'px';
+            char.appendChild(ripple);
+            setTimeout(() => ripple.remove(), 600);
+        }
+
+        // Show modal
+        function showModal(id) {
+            document.getElementById(id).classList.add('show');
+        }
+
+        // Close modal
+        function closeModal() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.classList.remove('show');
+            });
+        }
+
+        // Reset game
+        function resetGame() {
+            loveCount = 0;
+            document.getElementById('love-count').textContent = '0';
+            document.getElementById('speech').textContent = 'Klik aku!';
+            alert('Game di-reset! Mulai lagi! 🔄');
+        }
+
+        // Share game
+        function shareGame() {
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Maafin Aku!',
+                    text: 'BENERAN MA AFIN AKU ! 🥺💕',
+                    url: window.location.href
+                });
+            } else {
+                alert('Link sudah di-copy! Share ke pacar kamu! 📤');
+            }
+        }
+
+        // Show ticket
+        function showTicket() {
+            showModal('ticket-modal');
+        }
+
+        // Show help
+        function showHelp() {
+            showModal('help-modal');
+        }
+
+        // Initialize
+        createStars();
+
+        // Add click listener to character
+        document.getElementById('character').addEventListener('click', hitCharacter);
+
+        // Close modal when clicking outside
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', function(e) {
+                if (e.target === this) {
+                    closeModal();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
